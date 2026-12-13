@@ -1,0 +1,55 @@
+# Multi-stage Linux x86_64 AppImage builder for EPSON L3150 Native Suite (Rune + Rust)
+FROM rust:bookworm AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    pkg-config \
+    libwayland-dev \
+    libxkbcommon-dev \
+    libx11-dev \
+    libxcursor-dev \
+    libxi-dev \
+    libxrandr-dev \
+    libvulkan-dev \
+    libfontconfig1-dev \
+    libfreetype6-dev \
+    libudev-dev \
+    libssl-dev \
+    ca-certificates \
+    curl \
+    file \
+    desktop-file-utils \
+    squashfs-tools \
+    && rm -rf /var/lib/apt/lists/*
+
+# Ensure Rust >= 1.88 (edition 2024) or latest stable via rustup
+RUN rustup update stable && rustup default stable
+
+WORKDIR /src
+COPY . .
+
+RUN cargo build --locked --release --bin epson-l3150-suite --bin epson-l3150-cups-filter
+
+# Assemble AppDir
+RUN mkdir -p /appdir/usr/bin /appdir/usr/share/applications /appdir/usr/share/icons/hicolor/scalable/apps /appdir/usr/share/cups/model \
+    && mkdir -p /appdir/usr/share/doc/epson-l3150-suite \
+    && cp LICENSE notices/* /appdir/usr/share/doc/epson-l3150-suite/ \
+    && cp target/release/epson-l3150-suite /appdir/usr/bin/ \
+    && cp target/release/epson-l3150-cups-filter /appdir/usr/bin/ \
+    && /appdir/usr/bin/epson-l3150-cups-filter --generate-ppd /usr/lib/cups/filter/epson-l3150-cups-filter > /appdir/usr/share/cups/model/epson-l3150-native.ppd \
+    && cp packaging/appimage/AppRun /appdir/AppRun \
+    && chmod +x /appdir/AppRun \
+    && cp packaging/appimage/epson-l3150-suite.desktop /appdir/epson-l3150-suite.desktop \
+    && cp packaging/appimage/epson-l3150-suite.desktop /appdir/usr/share/applications/epson-l3150-suite.desktop \
+    && cp packaging/appimage/epson-l3150-suite.svg /appdir/epson-l3150-suite.svg \
+    && cp packaging/appimage/epson-l3150-suite.svg /appdir/usr/share/icons/hicolor/scalable/apps/epson-l3150-suite.svg \
+    && cp packaging/appimage/epson-l3150-suite.svg /appdir/.DirIcon
+
+# Download appimagetool matching container architecture and package standalone AppImage (no FUSE required inside Docker)
+RUN AI_ARCH="$(uname -m)" \
+    && mkdir -p /out \
+    && curl -fsSL -o /usr/local/bin/appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${AI_ARCH}.AppImage" \
+    && chmod +x /usr/local/bin/appimagetool \
+    && ARCH="${AI_ARCH}" APPIMAGE_EXTRACT_AND_RUN=1 /usr/local/bin/appimagetool --no-appstream /appdir "/out/EPSON_L3150_Native_Suite-${AI_ARCH}.AppImage"
+
+FROM scratch AS export
+COPY --from=builder /out/ /

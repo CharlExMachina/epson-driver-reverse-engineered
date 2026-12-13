@@ -1,0 +1,21 @@
+[package]
+name = "epson-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native GPU-rendered Rust GUI & all-in-one driver suite for EPSON L3150 Series powered by anomalyco/rune"
+
+[[bin]]
+name = "epson-l3150-suite"
+path = "src/main.rs"
+
+[dependencies]
+epson-protocol.workspace = true
+rune = { workspace = true, features = ["native-file-dialog"] }
+rune-kit.workspace = true
+image.workspace = true
+zeroize = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSLocale", "NSString"] }
+security-framework = "3"

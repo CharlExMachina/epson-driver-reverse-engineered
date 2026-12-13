@@ -1,0 +1,14 @@
+[package]
+name = "epson-cups-filter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native zero-bloat Rust CUPS raster & command filter for EPSON L3150 Series (replaces rastertoescpII + commandtoescp)"
+
+[[bin]]
+name = "epson-l3150-cups-filter"
+path = "src/main.rs"
+
+[dependencies]
+epson-protocol.workspace = true
+image.workspace = true

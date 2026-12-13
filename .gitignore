@@ -1,0 +1,17 @@
+/target
+/dist
+*.AppImage
+*.png
+.DS_Store
+
+# Local signing material and credentials
+.env
+.env.*
+*.p8
+*.p12
+*.pfx
+*.key
+*.pem
+*.keychain*
+*.mobileprovision
+*.provisionprofile

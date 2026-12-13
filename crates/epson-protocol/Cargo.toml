@@ -1,0 +1,18 @@
+[package]
+name = "epson-protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Clean-room reverse-engineered Rust protocol engine for EPSON L3150 Series (ESC/P2, ESC/I-2, ENPC, Boron2 Wi-Fi, @BDC ST2, IEEE 1284.4 D4)"
+
+[features]
+default = []
+usb-native = ["dep:nusb"]
+
+[dependencies]
+image.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+nusb = { version = "0.1", optional = true }

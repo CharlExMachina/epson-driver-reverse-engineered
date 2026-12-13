@@ -1,0 +1,37 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/epson-protocol",
+    "crates/epson-cups-filter",
+    "crates/epson-gui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Reverse-Engineered Native Epson L3150 Driver Contributors"]
+repository = "https://github.com/CharlExMachina/epson-driver-reverse-engineered"
+
+[workspace.dependencies]
+epson-protocol = { path = "crates/epson-protocol" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "d78f4b339710a501772bf03411f5c89346af9d87" }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "d78f4b339710a501772bf03411f5c89346af9d87", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "tiff"] }
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+
+[patch.crates-io]
+winit = { git = "https://github.com/anomalyco/rune", rev = "d78f4b339710a501772bf03411f5c89346af9d87" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "d78f4b339710a501772bf03411f5c89346af9d87" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "d78f4b339710a501772bf03411f5c89346af9d87" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "d78f4b339710a501772bf03411f5c89346af9d87" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "d78f4b339710a501772bf03411f5c89346af9d87" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+codegen-units = 1

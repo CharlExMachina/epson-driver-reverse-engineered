@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Epson L3150
+Comment=Print, scan and manage your Epson L3150
+Comment[es]=Imprime, escanea y configura tu Epson L3150
+Exec=epson-l3150-suite
+Icon=epson-l3150-suite
+Categories=Utility;HardwareSettings;Printing;Scanning;
+Terminal=false
+StartupNotify=true
+StartupWMClass=epson-l3150-suite

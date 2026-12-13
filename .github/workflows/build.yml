@@ -1,0 +1,70 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS · Apple Silicon
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Prepare build tools
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          brew list resvg >/dev/null 2>&1 || brew install resvg
+      - name: Run workspace tests
+        run: cargo test --locked --workspace
+      - name: Build app
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: ./packaging/macos/build-app.sh
+      - name: Archive development build
+        run: ditto -c -k --keepParent "dist/Epson L3150.app" dist/Epson-L3150-macOS-arm64-development.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: macOS-arm64-development-${{ github.sha }}
+          path: dist/*-development.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  linux:
+    name: Linux · ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build AppImage
+        run: ./packaging/appimage/build-appimage.sh "${{ matrix.arch }}"
+      - name: Verify package
+        run: |
+          image="dist/EPSON_L3150_Native_Suite-${{ matrix.arch }}.AppImage"
+          chmod +x "$image"
+          "$image" --appimage-extract >/dev/null
+          test -x squashfs-root/usr/bin/epson-l3150-suite
+          test -x squashfs-root/usr/bin/epson-l3150-cups-filter
+          test -s squashfs-root/usr/share/cups/model/epson-l3150-native.ppd
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Linux-${{ matrix.arch }}-${{ github.sha }}
+          path: dist/*.AppImage
+          if-no-files-found: error
+          compression-level: 0

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 250">
+  <defs>
+    <linearGradient id="sheet" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#e1eaff"/></linearGradient>
+    <linearGradient id="light" x2="0" y2="1"><stop stop-color="#168aff" stop-opacity="0"/><stop offset="1" stop-color="#168aff" stop-opacity=".32"/></linearGradient>
+  </defs>
+  <path d="M49 21h104l38 38v169H49Z" fill="url(#sheet)" stroke="#b7cdf3" stroke-width="2"/>
+  <path d="M153 21v38h38" fill="#c0d6fc"/>
+  <g fill="#98baf4">
+    <rect x="70" y="55" width="62" height="10" rx="4" fill="#4d86e9"/>
+    <rect x="70" y="84" width="98" height="6" rx="3"/>
+    <rect x="70" y="99" width="86" height="6" rx="3"/>
+    <rect x="70" y="114" width="94" height="6" rx="3"/>
+    <rect x="70" y="129" width="53" height="6" rx="3"/>
+    <rect x="70" y="165" width="96" height="6" rx="3"/>
+    <rect x="70" y="180" width="88" height="6" rx="3"/>
+    <rect x="70" y="195" width="62" height="6" rx="3"/>
+  </g>
+  <path d="M28 86h184v64H28Z" fill="url(#light)"/>
+  <path d="M25 53V22q0-7 7-7h23M185 15h23q7 0 7 7v31M215 197v31q0 7-7 7h-23M55 235H32q-7 0-7-7v-31M15 150h210" stroke="#3476e6" stroke-linecap="round" stroke-width="5" fill="none"/>
+</svg>

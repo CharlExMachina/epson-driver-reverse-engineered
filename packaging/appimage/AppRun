@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+HERE="$(dirname "$(readlink -f "$0")")"
+export PATH="${HERE}/usr/bin:${PATH}"
+export LD_LIBRARY_PATH="${HERE}/usr/lib:${LD_LIBRARY_PATH:-}"
+
+case "${1:-}" in
+  --cups-filter)
+    shift
+    exec "${HERE}/usr/bin/epson-l3150-cups-filter" "$@"
+    ;;
+  --install-cups)
+    shift
+    FILTER_DEST="/usr/lib/cups/filter/epson-l3150-cups-filter"
+    PPD_DEST="/usr/share/cups/model/epson-l3150-native.ppd"
+    echo "Installing native Rust CUPS filter to ${FILTER_DEST} and PPD to ${PPD_DEST}..."
+    sudo install -m 0755 "${HERE}/usr/bin/epson-l3150-cups-filter" "${FILTER_DEST}"
+    "${HERE}/usr/bin/epson-l3150-cups-filter" --generate-ppd "${FILTER_DEST}" | sudo tee "${PPD_DEST}" >/dev/null
+    sudo chmod 0644 "${PPD_DEST}"
+    echo "Done! Add your printer with:"
+    echo "  sudo lpadmin -p EPSON_L3150_Native -E -v socket://<PRINTER_IP>:9100 -P ${PPD_DEST}"
+    exit 0
+    ;;
+  *)
+    exec "${HERE}/usr/bin/epson-l3150-suite" "$@"
+    ;;
+esac
