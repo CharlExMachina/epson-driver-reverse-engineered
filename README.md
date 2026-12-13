@@ -10,7 +10,7 @@ An independent, experimental printer utility and CUPS filter for the Epson EcoTa
 
 ## Downloads
 
-Every push to `main` starts a [GitHub Actions build](https://github.com/CharlExMachina/epson-driver-reverse-engineered/actions/workflows/build.yml) for Apple Silicon Macs and Linux on x86-64 and ARM64. Open a successful run to download its artifacts. Extract the Linux archive and make the AppImage executable before launching it. The Mac development artifact uses an ad hoc signature. For normal installation on a Mac, look for a **notarized** ZIP on the Releases page.
+Every push to `main` starts a [GitHub Actions build](https://github.com/CharlExMachina/epson-driver-reverse-engineered/actions/workflows/build.yml) for Apple Silicon Macs and Linux on x86-64 and ARM64. Open a successful run to download its artifacts. Extract the Linux archive and make the AppImage executable before launching it. For macOS, use the **macOS-arm64-notarized** artifact, when available, or a notarized ZIP on the Releases page. The **development** artifact uses an ad hoc signature and may be blocked by Gatekeeper.
 
 ## Using the app
 
@@ -78,6 +78,22 @@ NOTARY_PROFILE="your-keychain-profile" ./packaging/macos/notarize.sh
 ```
 
 The script signs with the hardened runtime and a secure timestamp, submits the app to Apple, staples the accepted ticket and checks Gatekeeper before creating the distribution ZIP. Alternatively, supply `NOTARY_KEY_PATH`, `NOTARY_KEY_ID` and, for a team key, `NOTARY_ISSUER` in place of `NOTARY_PROFILE`.
+
+### Automated signing on GitHub
+
+The upstream repository builds and tests the app on a GitHub-hosted runner. A separate job downloads the Mac bundle from the same run, uses a temporary keychain, and publishes a notarized ZIP only after Apple accepts it and Gatekeeper verification succeeds. The build and test jobs have no access to signing credentials. Forks only build development artifacts.
+
+The `macos-signing` environment allows deployments from the `main` branch. It uses the following environment secrets. Keep write access to `main` limited to trusted maintainers because code merged there controls the signing job.
+
+| Secret | Value |
+| --- | --- |
+| `APPLE_CERTIFICATE_BASE64` | Base64-encoded, password-protected PKCS#12 export of a single Developer ID Application identity |
+| `APPLE_CERTIFICATE_PASSWORD` | Password for that export |
+| `APPLE_KEY_BASE64` | Base64-encoded App Store Connect private key |
+| `NOTARY_KEY_ID` | App Store Connect key ID |
+| `NOTARY_ISSUER` | Issuer UUID for a team key. Leave unset for an individual key. |
+
+Set the repository Actions variable `MACOS_SIGNING_ENABLED` to `true` after installing the secrets. Signing then runs on every push to `main`. A failed signature, notarization or Gatekeeper check stops the job without uploading a distribution artifact.
 
 ### Headless UI Verification (Rune Snapshot Mode)
 

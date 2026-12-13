@@ -182,7 +182,7 @@ fn preference_path_with(
             PathBuf::from(home)
                 .join("Library")
                 .join("Application Support")
-                .join("io.github.charlexmachina.epson-l3150")
+                .join("local.printutility.l3150")
                 .join("language"),
         );
     }
@@ -1222,7 +1222,7 @@ mod tests {
         assert_eq!(
             preference_path_with(None, Some(OsStr::new("/Users/ana")), true),
             Some(PathBuf::from(
-                "/Users/ana/Library/Application Support/io.github.charlexmachina.epson-l3150/language"
+                "/Users/ana/Library/Application Support/local.printutility.l3150/language"
             ))
         );
         assert_eq!(
